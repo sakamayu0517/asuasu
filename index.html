@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>きょうりゅうアスレチック</title>
-<meta name="claude:search" content="恐竜と動物が走ってジャンプするアスレチックの横スクロールアクションゲーム。8人のキャラクターでゴールすると次のステージへ続き、終わりのないエンドレスもある。かんたん・ふつう・むずかしいのコースと仕掛けのコースを遊べて、つくるモードで床・トゲ・いろいろなモンスター・ボス・動く床・氷・ワープ・透明な隠しブロック・隠し扉・鍵と扉・パワーアップアイテムなどを置いて自分のコースを作れる。火山とジャングルの絵。スマホとパソコン対応。Dinosaur obstacle course platformer with a level editor, similar to a course maker game.">
+<meta name="claude:search" content="恐竜と動物が走ってジャンプするアスレチックの横スクロールアクションゲーム。8人のキャラクターで集めた星でアイテムを買える。ゴールすると次のステージへ続き、終わりのないエンドレスもある。かんたん・ふつう・むずかしいのコースと仕掛けのコースを遊べて、つくるモードで床・トゲ・いろいろなモンスター・ボス・動く床・氷・ワープ・透明な隠しブロック・隠し扉・鍵と扉・パワーアップアイテムなどを置いて自分のコースを作れる。火山とジャングルの絵。スマホとパソコン対応。Dinosaur obstacle course platformer with a level editor, similar to a course maker game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ canvas{display:block}
 #snd{position:absolute;right:12px;top:12px;width:48px;padding:0}
 .in{max-width:980px;margin:auto;padding:18px 16px 40px}
 .in h2{font-size:21px;margin:22px 0 10px}.in h2:first-child{margin-top:0}
+.sh{align-items:center;padding:8px}.sh canvas{width:48px;height:48px;flex:none}.sh div{flex:1;line-height:1.3}.sh .go{min-width:86px}#wal{color:var(--sun);font-size:20px}
 .leg{margin:-4px 0 8px;font-size:15px}.ng{color:#ffc2cd}
 #chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #chars button{display:flex;flex-direction:column;align-items:center;background:#6a3a5c;color:#fff;padding:6px 4px 10px;line-height:1.25;font-size:15px}
@@ -53,6 +54,7 @@ canvas{display:block}
   <div class="in">
     <h2>だれであそぶ？</h2><p class="leg">うえは <b>とくい</b>、したの あかい もじは <b class="ng">にがて</b></p><div id="chars"></div>
     <h2>ずっと つづく</h2><div class="list" id="end"></div>
+    <h2>おみせ</h2><p class="leg">もっている ほし <b id="wal"></b>　ゴールすると、あつめた ほしが もらえるよ</p><div class="list" id="shop"></div>
     <h2>コースであそぶ</h2><div id="builtin"></div>
     <h2>じぶんでつくる</h2><div class="list" id="mine"></div>
     <div class="row"><button class="go" id="new">＋ あたらしくつくる</button><button class="te" id="tmpl">おてほんから つくる</button><button id="codein">コードをいれる</button></div>
@@ -66,6 +68,7 @@ canvas{display:block}
 .bar input[type=text]{flex:1;height:44px;border:0;border-radius:14px;padding:0 12px;background:#fff;color:var(--ink);font-size:16px}
 #hud{font-variant-numeric:tabular-nums;white-space:nowrap}
 #stage{flex:1;position:relative;overflow:hidden}
+#bag{position:absolute;right:10px;top:48px;z-index:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:56%}#bag button{position:relative;width:50px;height:50px;padding:0;border-radius:14px;background:#ffffffd9}#bag canvas{width:42px;height:42px;margin:auto}#bag b{position:absolute;right:-3px;bottom:-4px;min-width:22px;padding:0 4px;border-radius:11px;background:var(--red);color:#fff;font-size:14px;line-height:22px}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #pad{display:none;justify-content:space-between;align-items:center;padding:10px 16px max(14px,env(safe-area-inset-bottom));gap:16px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pad.on{display:flex}
@@ -103,7 +106,7 @@ dialog .row{justify-content:center}dialog button:not(.go):not(.te){background:#e
 <div id="game" hidden>
   <div class="bar" id="pbar"><button id="back">もどる</button><b id="cname"></b><span id="hud"></span><button id="retry">やりなおす</button></div>
   <div class="bar" id="ebar"><button id="eback">おわる</button><input type="text" id="ename" maxlength="16" aria-label="コースのなまえ"><button id="undo">ひとつもどす</button><button id="more">せってい</button><button class="go" id="test">ためす</button></div>
-  <div id="stage"><canvas id="cv" tabindex="-1" style="outline:0"></canvas></div>
+  <div id="stage"><div id="bag"></div><canvas id="cv" tabindex="-1" style="outline:0"></canvas></div>
   <div id="pad"><div id="lr" role="group" aria-label="ひだり みぎ"><span><svg viewBox="0 0 24 24"><path d="M11 3v5.500h11v7H11V21L2 12z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M13 3v5.500H2v7h11V21l9-9z"/></svg></span></div><button id="jump" tabindex="-1">ジャンプ</button></div>
   <div id="tools"><div class="sl"><button id="sL" aria-label="ひだりへ"><svg viewBox="0 0 24 24"><path d="M11 3v5.500h11v7H11V21L2 12z"/></svg></button><input type="range" id="scr" min="0" max="100" value="0" step="any" aria-label="コースをよこにうごかす"><button id="sR" aria-label="みぎへ"><svg viewBox="0 0 24 24"><path d="M13 3v5.500H2v7h11V21l9-9z"/></svg></button><button id="ers" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4 1.500 13.500 7 19h6l8-10z" fill="#ff8fa0"/><path d="M9 4l12 5-4 5L5.500 8.500z" fill="#fff"/><path d="M4 21h17" stroke="currentColor" stroke-width="2"/></svg>けす</button></div><div id="pal"></div></div>
 </div>
@@ -176,6 +179,7 @@ function foeStep(s,e){
 const boss=s=>s.en.find(e=>e.k=='Q'&&!e.dead); // いきている ボスが いるあいだは ゴールできない
 function hurt(s,e){e.hp--;if(e.hp>0){e.inv=3.4;e.tm=0;e.act='';e.up=0;s.ev.push('boss');return}e.dead=.01;s.ev.push('hit');
   if(e.k=='Q'&&s.en.every(q=>q.k!='Q'||q.dead)){s.key=true;s.ev.push('key')}}
+function gain(s,k){if(k=='L')s.hearts=Math.min(3,s.hearts+1);else{s.it[k]=ITEM[k];s.eT=0}s.ev.push('item')}
 function step(s,inp){
   const p=s.p,c=s.ch;s.t+=DT;
   for(const m of s.mv){const q=1.5-1.5*Math.cos(s.t*1.5),nx=m.k=='M'?m.x0+q:m.x0,ny=m.k=='V'?m.y0-q:m.y0;m.dx=nx-m.x;m.dy=ny-m.y;m.x=nx;m.y=ny}
@@ -215,7 +219,7 @@ function step(s,inp){
   for(let y=Math.floor(p.y);y<=Math.floor(p.y+PH-.01);y++)for(let x=Math.floor(p.x);x<=Math.floor(p.x+PW);x++){
     const k=at(s,x,y),i=y*s.W+x;
     if(k=='O'){s.g[i]='.';s.stars++;s.ev.push('star')}
-    else if(k in ITEM){s.g[i]='.';if(k=='L')s.hearts=Math.min(3,s.hearts+1);else{s.it[k]=ITEM[k];s.eT=0}s.ev.push('item')}
+    else if(k in ITEM){s.g[i]='.';gain(s,k)}
     else if(k=='k'){s.g[i]='.';s.key=true;s.ev.push('key')}
     else if(k=='X'){if(!c.spk&&p.y+PH>y+.4&&p.x+PW>x+.2&&p.x<x+.8)return die(s)}
     else if(k=='S'){if(p.vy>=0&&p.y+PH>y+.45&&p.x+PW>x+.1&&p.x<x+.9){p.vy=-25;p.on=false;p.jmp=false;p.air=0;p.coy=0;s.ev.push('spring')}}
@@ -408,11 +412,26 @@ addEventListener('resize',turn);addEventListener('focusout',()=>setTimeout(turn,
 // ゆびの ばしょを、まわした がめんの なかの ばしょに なおす
 const loc=(e,el)=>{const r=el.getBoundingClientRect();return rot?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
 function fit(k){const r={width:k.clientWidth,height:k.clientHeight},d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(k.width!=w||k.height!=h){k.width=w;k.height=h}c=k.getContext('2d');c.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
-function show(m){mode=m;const g=m!='home';$('home').hidden=g;$('game').hidden=!g;$('pbar').hidden=$('pad').hidden=m!='play';$('pad').classList.toggle('on',m=='play');$('ebar').hidden=$('tools').hidden=m!='edit';inp.l=inp.r=inp.j=false;if(m=='home')menu()}
+function show(m){mode=m;const g=m!='home';$('home').hidden=g;$('game').hidden=!g;$('pbar').hidden=$('pad').hidden=$('bag').hidden=m!='play';$('pad').classList.toggle('on',m=='play');$('ebar').hidden=$('tools').hidden=m!='edit';inp.l=inp.r=inp.j=false;if(m=='home')menu()}
 const fmt=t=>t.toFixed(1)+'びょう';
-function play(l,id,from){document.activeElement?.blur?.();cur=l;curId=id;S=mk(l,ch);S.from=from;$('cname').textContent=l.n;$('back').textContent=from=='edit'?'つくるにもどる':'もどる';parts=[];cam=0;acc=0;show('play');window.focus();cv.focus({preventScroll:true})}
+function play(l,id,from){document.activeElement?.blur?.();cur=l;curId=id;S=mk(l,ch);S.from=from;$('cname').textContent=l.n;$('back').textContent=from=='edit'?'つくるにもどる':'もどる';parts=[];cam=0;acc=0;show('play');bag();window.focus();cv.focus({preventScroll:true})}
 function leave(){S.from=='edit'?edit(cur):show('home')}
-function menu(){
+// ===== おみせ：ほしで アイテムを かう =====
+const SHOP=[['L','ハート',10,'1かい まもってくれる'],['A','はやいくつ',8,'10びょう あしが はやい'],['m','じしゃく',8,'12びょう ほしを よせる'],['f','はね',15,'7びょう そらを とべる'],['a','たまごショット',15,'10びょう たまごが とぶ'],['Y','むてき',20,'7びょう なにも きかない']];
+const num=v=>Number.isInteger(v)&&v>0?v:0;
+let wallet=num(store.get('wallet',0)),stock=store.get('stock',{});stock=Object.fromEntries(SHOP.map(([k])=>[k,Math.min(9,num(stock?.[k]))]));
+const saveShop=()=>{store.set('wallet',wallet);store.set('stock',stock)};
+const icon=(b,k)=>{c=b.querySelector('canvas').getContext('2d');c.scale(96,96);item(k,0,0,0)};
+function shop(){$('wal').textContent=wallet+'こ';
+  $('shop').innerHTML=SHOP.map(([k,n,p,d])=>`<div class="co sh"><canvas width="96" height="96"></canvas><div>${n}<small>${d}</small><small>もっている ${stock[k]}こ</small></div><button class="go" data-b="${k}" ${stock[k]>=9||wallet<p?'disabled':''}>${stock[k]>=9?'いっぱい':'ほし '+p}</button></div>`).join('');
+  [...$('shop').children].forEach((b,i)=>icon(b,SHOP[i][0]))}
+function buy(k){const p=SHOP.find(q=>q[0]==k)[2];if(wallet<p||stock[k]>=9)return;wallet-=p;stock[k]++;saveShop();shop();SE.item();$('shop').querySelector(`[data-b=${k}]`).focus()}
+// あそんでいる ときの もちもの
+const owned=()=>S&&S.from!='edit'?SHOP.filter(q=>stock[q[0]]):[];
+function bag(){$('bag').innerHTML=owned().map(([k,n],i)=>`<button tabindex="-1" data-u="${k}" aria-label="${n}を つかう"><canvas width="96" height="96"></canvas><b>${stock[k]}</b></button>`).join('');for(const b of $('bag').children)icon(b,b.dataset.u)}
+function use(k){if(mode!='play'||!S||S.from=='edit'||S.done||S.p.dead||!stock[k]||(k=='L'?S.hearts>=3:S.it[k]>1))return;stock[k]--;saveShop();gain(S,k);bag()}
+$('bag').onpointerdown=e=>{const b=e.target.closest('button');e.preventDefault();if(b)use(b.dataset.u)};
+function menu(){shop();
   $('chars').innerHTML=Object.entries(CH).map(([k,v])=>`<button data-c="${k}" aria-pressed="${k==ch}"><canvas width="144" height="144"></canvas>${v.n}<small>${v.a}</small><small class="yw">${v.w}</small></button>`).join('');
   for(const b of $('chars').children){c=b.firstChild.getContext('2d');hero(b.dataset.c,72,132,108,1,0)}
   const n=endN();$('end').innerHTML=`<div class="co"><button data-n="${n}">エンドレス<small>${n>1?`いま ステージ ${n}`:'ゴールしても どんどん つづくよ'}</small></button><button class="go" data-n="${n}">${n>1?'つづき':'あそぶ'}</button>${n>1?'<button data-n="1">さいしょから</button>':''}</div>`;
@@ -428,6 +447,7 @@ function add(l){l.id=newId();mine.push(l);save();return l}
 const starter=()=>build('わたしのコース '+(mine.length+1),1,100,[['g',0,14,10],['g',18,30,10],['g',34,99,10],['P',2,9],['O',16,7],['E',24,9],['=',31,8,3],['K',36,9],['K',66,9],['G',96,9]]);
 $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.c){ch=d.c;store.set('ch',ch);SE.jump();menu();$('chars').querySelector(`[data-c=${ch}]`).focus()}
+  else if(d.b)buy(d.b);
   else if(d.n)playE(+d.n);
   else if(d.p)play(LV[d.p],'b'+d.p,'home');
   else if(d.m)play(mine[d.m],mine[d.m].id,'home');
@@ -482,7 +502,7 @@ $('more').onclick=()=>ask('せってい',info(),[['みじかく',()=>resize(-20)
 // ===== そうさ =====
 const KEY={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j',z:'j'};
 addEventListener('keydown',e=>{if($('dlg').open||e.target.id=='ename')return;const k=e.key.length==1?e.key.toLowerCase():e.key;
-  if(mode=='play'){if(KEY[k]&&!e.ctrlKey&&!e.metaKey){inp[KEY[k]]=true;e.preventDefault()}else if(k=='r'&&!e.ctrlKey&&!e.metaKey)again();else if(k=='Escape')leave()}
+  if(mode=='play'){if(KEY[k]&&!e.ctrlKey&&!e.metaKey){inp[KEY[k]]=true;e.preventDefault()}else if(/^[1-6]$/.test(k)){const q=owned()[k-1];if(q)use(q[0])}else if(k=='r'&&!e.ctrlKey&&!e.metaKey)again();else if(k=='Escape')leave()}
   else if(mode=='edit'){if(k=='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}else if(e.target.type!='range'&&(k=='ArrowLeft'||k=='ArrowRight')){cam+=k=='ArrowLeft'?-1:1;sync()}}});
 addEventListener('keyup',e=>{const k=KEY[e.key.length==1?e.key.toLowerCase():e.key];if(k)inp[k]=false});
 addEventListener('blur',()=>{inp.l=inp.r=inp.j=false});
@@ -502,10 +522,11 @@ const again=()=>play(cur,curId,S.from);
 $('retry').onclick=again;$('back').onclick=leave;
 function goal(){const t=S.t,e=curId[0]=='e',old=e?0:best[rk(curId)],nb=!old||t<old;if(nb&&!e){best[rk(curId)]=t;store.set('best',best)}
   if(curId[0]=='m'){cur.ok=true;save()}
+  const got=S.from=='edit'?0:curId[0]=='m'?Math.min(20,S.stars):S.stars;wallet+=got;saveShop();
   const next=nextStage();if(e)store.set('endless',+curId.slice(1)+1);
   const s0=S;setTimeout(()=>{if(S!==s0||mode!='play')return;
   const all=curId[0]=='b'&&!next;
-  ask(all?'ぜんぶ クリア！':'ゴール！',`${all?'さいごの コースまで きたよ。おめでとう！\n':''}じかん ${fmt(t)}${nb&&old?'（しんきろく！）':''}\nほし ${s0.stars} / ${s0.total}　ミス ${s0.deaths}かい`,[[s0.from=='edit'?'つくるにもどる':'おわる',()=>{leave()}],['もういちど',()=>{again()},'te'],...(next?[['つぎへ',()=>{next()},'go']]:all?[['エンドレスで あそぶ',()=>{playE(endN())},'go']]:[])]);
+  ask(all?'ぜんぶ クリア！':'ゴール！',`${all?'さいごの コースまで きたよ。おめでとう！\n':''}じかん ${fmt(t)}${nb&&old?'（しんきろく！）':''}\nほし ${s0.stars} / ${s0.total}　ミス ${s0.deaths}かい${s0.from=='edit'?'':`\nほしを ${got}こ もらった！（ぜんぶで ${wallet}こ）`}`,[[s0.from=='edit'?'つくるにもどる':'おわる',()=>{leave()}],['もういちど',()=>{again()},'te'],...(next?[['つぎへ',()=>{next()},'go']]:all?[['エンドレスで あそぶ',()=>{playE(endN())},'go']]:[])]);
   if(!next)return;const btn=$('db').lastChild;let n=5;btn.focus();btn.textContent=`つぎへ（${n}）`;
   const tm=setInterval(()=>{if(S!==s0||!btn.isConnected||!$('dlg').open)return clearInterval(tm);if(document.hidden)return;if(--n>0)btn.textContent=`つぎへ（${n}）`;else{clearInterval(tm);btn.click()}},1000)},900)}
 $('dlg').oncancel=e=>{if(mode=='play')e.preventDefault()};
