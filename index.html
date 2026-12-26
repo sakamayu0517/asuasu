@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>きょうりゅうアスレチック</title>
-<meta name="claude:search" content="恐竜と動物が走ってジャンプするアスレチックの横スクロールアクションゲーム。8人のキャラクターで毎日のプレゼントと、集めた星でアイテムを買える店がある。ゴールすると次のステージへ続き、終わりのないエンドレスもある。かんたん・ふつう・むずかしいのコースと仕掛けのコースを遊べて、つくるモードで床・トゲ・いろいろなモンスター・ボス・動く床・氷・ワープ・透明な隠しブロック・隠し扉・鍵と扉・パワーアップアイテムなどを置いて自分のコースを作り、リンクやコードで友達に送れる。火山とジャングルの絵。スマホとパソコン対応。Dinosaur obstacle course platformer with a level editor, similar to a course maker game.">
+<meta name="claude:search" content="恐竜と動物が走ってジャンプするアスレチックの横スクロールアクションゲーム。8人のキャラクターで毎日のプレゼントと、集めた星でアイテムを買える店がある。ゴールすると次のステージへ続き、終わりのないエンドレスもある。かんたん・ふつう・むずかしいのコースと仕掛けのコースを遊べて、つくるモードで床・トゲ・いろいろなモンスター・ボス・動く床・氷・ワープ・透明な隠しブロック・隠し扉・鍵と扉・パワーアップアイテムなどを置いて自分のコースを作り、リンクやコードで友達に送れ、同じコースで友達の記録やゴーストと勝負できる。火山とジャングルの絵。スマホとパソコン対応。Dinosaur obstacle course platformer with a level editor, similar to a course maker game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -62,6 +62,7 @@ canvas{display:block}
     <h2>コースであそぶ</h2><div id="builtin"></div>
     <h2>じぶんでつくる</h2><div class="list" id="mine"></div>
     <div class="row"><button class="go" id="new">＋ あたらしくつくる</button><button class="te" id="tmpl">おてほんから つくる</button></div>
+    <div id="vsbox"><h2>とどいた ちょうせんじょう</h2><div class="list" id="vsl"></div></div>
     <h2>ともだちのコース</h2><div class="list" id="frs"></div>
     <div class="row"><button class="go" id="codein">ともだちの コードを いれる</button></div>
   </div>
@@ -420,7 +421,7 @@ const loc=(e,el)=>{const r=el.getBoundingClientRect();return rot?[e.clientY-r.to
 function fit(k){const r={width:k.clientWidth,height:k.clientHeight},d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(k.width!=w||k.height!=h){k.width=w;k.height=h}c=k.getContext('2d');c.setTransform(d,0,0,d,0,0);return[r.width,r.height]}
 function show(m){mode=m;const g=m!='home';$('home').hidden=g;$('game').hidden=!g;$('pbar').hidden=$('pad').hidden=$('bag').hidden=m!='play';$('pad').classList.toggle('on',m=='play');$('ebar').hidden=$('tools').hidden=m!='edit';inp.l=inp.r=inp.j=false;if(m=='home')menu()}
 const fmt=t=>t.toFixed(1)+'びょう';
-function play(l,id,from){document.activeElement?.blur?.();cur=l;curId=id;S=mk(l,ch);S.from=from;$('cname').textContent=l.n;$('back').textContent=from=='edit'?'つくるにもどる':'もどる';parts=[];cam=0;acc=0;show('play');bag();window.focus();cv.focus({preventScroll:true})}
+function play(l,id,from,vs){document.activeElement?.blur?.();cur=l;curId=id;S=mk(l,ch);S.from=from;S.vs=vs;S.rec=[];S.bought=0;$('cname').textContent=(vs?'しょうぶ：':'')+l.n;$('back').textContent=from=='edit'?'つくるにもどる':'もどる';parts=[];cam=0;acc=0;show('play');bag();window.focus();cv.focus({preventScroll:true})}
 function leave(){S.from=='edit'?edit(cur):show('home')}
 // ===== おみせ：ほしで アイテムを かう =====
 const SHOP=[['L','ハート',10,'1かい まもってくれる'],['A','はやいくつ',8,'10びょう あしが はやい'],['m','じしゃく',8,'12びょう ほしを よせる'],['f','はね',15,'7びょう そらを とべる'],['a','たまごショット',15,'10びょう たまごが とぶ'],['Y','むてき',20,'7びょう なにも きかない']];
@@ -433,9 +434,9 @@ function shop(){$('wal').textContent=wallet+'こ';
   [...$('shop').children].forEach((b,i)=>icon(b,SHOP[i][0]))}
 function buy(k){const p=SHOP.find(q=>q[0]==k)[2];if(wallet<p||stock[k]>=9)return;wallet-=p;stock[k]++;saveShop();shop();SE.item();$('shop').querySelector(`[data-b=${k}]`).focus()}
 // あそんでいる ときの もちもの
-const owned=()=>S&&S.from!='edit'?SHOP.filter(q=>stock[q[0]]):[];
+const owned=()=>S&&S.from!='edit'&&!S.vs?SHOP.filter(q=>stock[q[0]]):[];
 function bag(){$('bag').innerHTML=owned().map(([k,n],i)=>`<button tabindex="-1" data-u="${k}" aria-label="${n}を つかう"><canvas width="96" height="96"></canvas><b>${stock[k]}</b></button>`).join('');for(const b of $('bag').children)icon(b,b.dataset.u)}
-function use(k){if(mode!='play'||!S||S.from=='edit'||S.done||S.p.dead||!stock[k]||(k=='L'?S.hearts>=3:S.it[k]>1))return;stock[k]--;saveShop();gain(S,k);bag()}
+function use(k){if(mode!='play'||!S||S.from=='edit'||S.vs||S.done||S.p.dead||!stock[k]||(k=='L'?S.hearts>=3:S.it[k]>1))return;stock[k]--;S.bought=1;saveShop();gain(S,k);bag()}
 $('bag').onpointerdown=e=>{const b=e.target.closest('button');e.preventDefault();if(b)use(b.dataset.u)};
 // ===== まいにち プレゼント：1にち 1かい。7こで ひとまわり。やすんでも スタンプは きえない =====
 const GIFT=[[5],[0,'m'],[10],[0,'L'],[15],[0,'a'],[30,'Y']];
@@ -459,6 +460,9 @@ function menu(){shop();daily();
   $('builtin').innerHTML=DIF.map(([n,a])=>`<h3>${n}</h3><div class="list">${a.map(i=>{const l=LV[i];return`<div class="co"><button data-p="${i}">${l.n}<small>${rec('b'+i)}</small></button><button class="go" data-p="${i}">あそぶ</button></div>`}).join('')}</div>`).join('');
   $('mine').innerHTML=mine.map((l,i)=>`<div class="co mc"><button data-m="${i}"><span></span><small>${l.ok?rec(l.id):''}</small></button><button class="go" data-m="${i}">あそぶ</button><button class="te" data-e="${i}">なおす</button><button class="te" data-s="${i}">おくる</button><button class="sub" data-d="${i}">けす</button></div>`).join('')||'<p style="margin:0">まだ ないよ。したの ボタンで つくってみよう！</p>';
   $('mine').querySelectorAll('span').forEach((s,i)=>s.textContent=mine[i].n);
+  const V=vsL.map(q=>readVs(q.k));$('vsbox').hidden=!vsL.length;
+  $('vsl').innerHTML=V.map((v,i)=>`<div class="co mc"><button data-v="${i}"><span></span><small>${!v||v.old?'まえの バージョンだから あそべないよ':vsInfo(v)}${vsL[i].win?'　かった！':''}</small></button><button class="go" data-v="${i}" ${!v||v.old?'disabled':''}>しょうぶ！</button><button class="sub" data-w="${i}">けす</button></div>`).join('');
+  $('vsl').querySelectorAll('span').forEach((s,i)=>s.textContent=V[i]?.l?.n||'ちょうせんじょう');
   $('frs').innerHTML=friends.map((l,i)=>`<div class="co mc"><button data-f="${i}"><span></span><small>${rec(l.id)}</small></button><button class="go" data-f="${i}">あそぶ</button><button class="te" data-k="${i}">まねして つくる</button><button class="sub" data-x="${i}">けす</button></div>`).join('')||'<p style="margin:0">まだ ないよ。ともだちから コードを もらって、したの ボタンで いれてね。</p>';
   $('frs').querySelectorAll('span').forEach((s,i)=>s.textContent=friends[i].n);
   $('snd').innerHTML=`<svg viewBox="0 0 24 24" width="28" style="display:block;margin:auto" fill="none" stroke="#2b1737" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6h4l5 4V5L7 9z" fill="#2b1737"/><path d="${snd?'M16 9q2 3 0 6M19 6q4 6 0 12':'M16 9l5 6M21 9l-5 6'}"/></svg>`;$('snd').setAttribute('aria-pressed',snd)}
@@ -478,6 +482,8 @@ $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(d.e)edit(mine[d.e]);
   else if(d.s)send(mine[d.s]);
   else if(d.f)playF(friends[d.f]);
+  else if(d.v){const v=readVs(vsL[d.v].k);if(v)v.old?arriveVs(v):startVs(v,vsL[d.v])}
+  else if(d.w){vsL.splice(d.w,1);saveVs();menu()}
   else if(d.k){const l=friends[d.k];edit(add({n:l.n,sky:l.sky,w:l.w,g:l.g,bh:l.bh}))}
   else if(d.x)ask('けしても いい？',`「${friends[d.x].n}」を けすよ。コードが あれば、また いれられるよ。`,[['やめる'],['けす',()=>{friends.splice(d.x,1);saveF();menu()},'go']]);
   else if(d.d)ask('けしても いい？',`「${mine[d.d].n}」は もとに もどせないよ。`,[['やめる'],['けす',()=>{mine.splice(d.d,1);save();menu()},'go']]);
@@ -485,7 +491,7 @@ $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(b.id=='tmpl')ask('おてほんから つくる','どの コースを かいぞうする？',[...ORD.map(i=>{const l=LV[i];return[l.n,()=>edit(add({n:(l.n+' 2').slice(0,16),sky:l.sky,w:l.w,g:l.g,bh:l.bh||5}))]}),['やめる',null,'go']]);
   else if(b.id=='yoko'){yoko=!yoko;store.set('yoko',yoko);turn()}
   else if(b.id=='snd'){snd=!snd;store.set('snd',snd);menu();SE.star()}
-  else if(b.id=='codein')ask('ともだちの コース','ともだちから もらった コードか リンクを、ここに はってね。',[['やめる'],['よみこむ',()=>{const l=decode($('da').value);if(!l){$('dp').textContent='よめなかったよ。ぜんぶ コピーできているか みてね。';return true}arrive(l);return true},'go']],'')};
+  else if(b.id=='codein')ask('ともだちの コース','ともだちから もらった コードか リンクを、ここに はってね。',[['やめる'],['よみこむ',()=>{const v=readVs($('da').value);if(v){arriveVs(v);return true}const l=decode($('da').value);if(!l){$('dp').textContent='よめなかったよ。ぜんぶ コピーできているか みてね。';return true}arrive(l);return true},'go']],'')};
 function ask(t,p,bs,ta){$('dt').textContent=t;$('dp').textContent=p;$('da').hidden=ta==null;$('da').value=ta||'';$('db').replaceChildren(...bs.map(([n,f,k])=>{const b=document.createElement('button');b.textContent=n;if(k)b.className=k;b.onclick=()=>{if(!(f&&f()))$('dlg').close()};return b}));if(!$('dlg').open)$('dlg').showModal()}
 // ===== ともだちの コース =====
 let friends=store.get('friends',[]);friends=(Array.isArray(friends)?friends:[]).filter(valid);
@@ -494,10 +500,41 @@ function arrive(l){let f=friends.find(q=>q.g==l.g&&q.n==l.n&&(q.bh||5)==l.bh);if
   ask('コースが とどいたよ！',`「${f.n}」で あそぶ？\n「ともだちのコース」に いれておいたよ。`,[['あとで',()=>{if(mode!='home')show('home')}],['あそぶ',()=>{playF(f)},'go']])}
 // ネットに のせた ページなら リンク、それいがいは コードを おくる
 const canLink=/^https?:$/.test(location.protocol)&&!window.claude&&!/claude|anthropic/.test(location.hostname);
-function send(l){const k=encode(l),t=canLink?location.href.split('#')[0]+'#'+k:k,w=canLink?'リンク':'コード';
-  ask('ともだちに おくる',(l.ok?'':'（まだ クリアしていない コースだよ。いちど クリアすると あんしん！）\n')+(canLink?'このリンクを おくると、ともだちは ひらくだけで あそべるよ。':'このコードを おくってね。ともだちは「ともだちの コードを いれる」に はると あそべるよ。'),[['コピー',()=>{$('da').select();const b=$('db').firstChild;const ok=()=>b.textContent='コピーしたよ！',ng=()=>b.textContent='えらんで コピーしてね';navigator.clipboard?navigator.clipboard.writeText(t).then(ok,ng):ng();return true},'te'],['とじる',null,'go']],t)}
-function fromLink(){if(!location.hash.startsWith('#KA1'))return;let h=location.hash;try{h=decodeURIComponent(h)}catch{}const l=decode(h);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-  if(mode=='edit'||mode=='play')show('home');if(l)arrive(l);else ask('ひらけなかったよ','リンクが とちゅうで きれているかも。もういちど おくってもらってね。',[['とじる',null,'go']])}
+function share(title,head,link,code,k){const t=canLink?location.href.split('#')[0]+'#'+k:k;
+  ask(title,head+(canLink?link:code),[['コピー',()=>{$('da').select();const b=$('db').firstChild;const ok=()=>b.textContent='コピーしたよ！',ng=()=>b.textContent='えらんで コピーしてね';navigator.clipboard?navigator.clipboard.writeText(t).then(ok,ng):ng();return true},'te'],['とじる',null,'go']],t)}
+const send=l=>share('ともだちに おくる',l.ok?'':'（まだ クリアしていない コースだよ。いちど クリアすると あんしん！）\n','このリンクを おくると、ともだちは ひらくだけで あそべるよ。','このコードを おくってね。ともだちは「ともだちの コードを いれる」に はると あそべるよ。',encode(l));
+
+// ===== しょうぶ：おなじ コースを、ともだちの きろくと はしる =====
+// きろく＝{l:コース,ch:キャラ,t:じかん,d:ミス,b:かった アイテム,g:[[x,y]…] 0.2びょうごとの ばしょ}
+const GT=.2,GMAX=600,B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const packG=a=>{let x=Math.round(a[0][0]*6),y=Math.round(a[0][1]*6),o=[x,y],t='';for(const [p,q] of a.slice(1)){const f=(v,w)=>Math.max(-32,Math.min(31,Math.round(v*6)-w)),i=f(p,x),j=f(q,y);x+=i;y+=j;t+=B64[i+32]+B64[j+32]}return[...o,t]};
+const unpackG=(x,y,t)=>{const a=[[x/6,y/6]];for(let i=0;i+1<t.length;i+=2){x+=B64.indexOf(t[i])-32;y+=B64.indexOf(t[i+1])-32;a.push([x/6,y/6])}return a};
+const sum=g=>{let h=7;for(let i=0;i<g.length;i++)h=(h*31+g.charCodeAt(i))>>>0;return h};
+function packVs(v,id){const k=id[0]=='b'?[+id.slice(1),sum(v.l.g)]:encode(v.l);return 'KC1'+btoa(JSON.stringify([k,v.ch,Math.round(v.t*100),v.d,v.b,...packG(v.g)])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
+function readVs(t){for(const q of [t,t.replace(/\s/g,'')]){const m=q.match(/K[AC]1[\w+\/-]+/)?.[0];if(!m||m[1]!='C')continue;
+  try{const [k,h,t100,d,b,x,y,g]=JSON.parse(atob(m.slice(3).replace(/-/g,'+').replace(/_/g,'/')));let l=null,id='c';
+    if(Array.isArray(k)){l=LV[k[0]];id='b'+k[0];if(!l||sum(l.g)!=k[1])return{old:1}}else l=readCode(String(k));
+    if(!l||!Object.hasOwn(CH,h)||![t100,d,x,y].every(Number.isInteger)||t100<=0||t100>1e6||d<0||Math.abs(x)>3000||Math.abs(y)>300||!/^[\w-]*$/.test(g)||g.length>GMAX*2)continue;
+    return{l,id,ch:h,t:t100/100,d,b:b?1:0,g:unpackG(x,y,g),k:m}}catch{}}return null}
+let vsL=store.get('vs',[]);vsL=(Array.isArray(vsL)?vsL:[]).filter(q=>typeof q?.k=='string');
+const saveVs=()=>store.set('vs',vsL);
+const vsInfo=v=>`${CH[v.ch].n}で ${v.t.toFixed(2)}びょう${v.b?'（かった アイテムあり）':''}`;
+function pick(title,text,go,no){ask(title,text,[...Object.entries(CH).map(([k,q])=>[q.n,()=>{ch=k;go()}]),[no||'あとで',()=>{if(mode!='home')show('home')},'go']]);
+  Object.keys(CH).forEach((k,i)=>{const b=$('db').children[i],z=document.createElement('canvas');z.width=z.height=112;z.style='width:56px;height:56px;margin:auto';b.prepend(z);b.style.padding='2px 8px 6px';c=z.getContext('2d');hero(k,56,102,84,1,0)})}
+function arriveVs(v){if(v.old)return ask('ひらけなかったよ','ともだちと ゲームの バージョンが ちがうみたい。ページを よみこみなおすか、さいしんの ゲームで ためしてね。',[['とじる',null,'go']]);
+  let f=vsL.find(q=>q.k==v.k);if(!f){f={k:v.k,win:0};vsL.unshift(f);vsL.length=Math.min(vsL.length,20);saveVs()}if(mode=='home')menu();startVs(v,f)}
+function startVs(v,f){pick('ちょうせんじょう！',`「${v.l.n}」で しょうぶだ！\nともだちの きろく：${vsInfo(v)}\nキャラを えらぶと はじまるよ。`,()=>play(v.l,v.id,'home',{...v,f}))}
+// ゴールした あとに
+function shoubu(){const v={l:cur,ch,t:S.t,d:S.deaths,b:S.bought,g:S.rec},id=curId;
+  ask('ともだちと しょうぶ',`いまの きろく：${vsInfo(v)}\nこの きろくに、おなじ コースで ちょうせんして もらおう！`,[['おわる',()=>{leave()}],
+    ['このきかいで こうたい',()=>{pick('つぎの ひとの ばん！',`${vsInfo(v)}に かてるかな？\nキャラを えらぶと はじまるよ。`,()=>play(v.l,id,'home',{...v,local:1}),'やめる');return true},'go'],
+    ['ともだちに おくる',()=>{share('ちょうせんじょう',`${vsInfo(v)}に ちょうせんして もらおう！\n`,'このリンクを おくってね。','このコードを おくってね。ともだちは「ともだちの コードを いれる」に はると しょうぶできるよ。',packVs(v,id));return true},'te']])}
+function vsGoal(){const v=S.vs,t=Math.round(S.t*100)/100,win=t<v.t,even=t==v.t;if(win&&v.f){v.f.win=1;saveVs()}
+  ask(even?'ひきわけ！':v.local?(win?'2ばんめの ひとの かち！':'1ばんめの ひとの かち！'):win?'かった！':'おしい！ ともだちの かち',
+    `${v.local?'2ばんめの ひと':'あなた'}：${CH[ch].n}で ${t.toFixed(2)}びょう\n${v.local?'1ばんめの ひと':'ともだち'}：${vsInfo(v)}\n${even?'おなじ じかん！すごい！':Math.abs(v.t-t).toFixed(2)+'びょうの さ'}`,
+    [['おわる',()=>{leave()}],['もういちど',()=>{again()},'te'],[v.local?'つぎは こうたい':'やりかえす',()=>{shoubu();return true},'go']])}
+function fromLink(){if(!/^#K[AC]1/.test(location.hash))return;let h=location.hash;try{h=decodeURIComponent(h)}catch{}const v=readVs(h),l=v?null:decode(h);try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  if(mode=='edit'||mode=='play')show('home');if(v)arriveVs(v);else if(l)arrive(l);else ask('ひらけなかったよ','リンクが とちゅうで きれているかも。もういちど おくってもらってね。',[['とじる',null,'go']])}
 addEventListener('hashchange',fromLink);
 function encode(l){const r=l.g.replace(/(.)\1*/g,m=>(m.length>1?m.length:'')+m[0]),by=new TextEncoder().encode(JSON.stringify([l.n,l.sky,l.w,r,l.bh||5]));return 'KA1'+btoa(String.fromCharCode(...by)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
 function decode(t){const re=/KA1[\w+\/-]+/;return readCode(t.match(re)?.[0])||readCode(t.replace(/\s/g,'').match(re)?.[0])}
@@ -555,19 +592,19 @@ $('pad').oncontextmenu=e=>e.preventDefault();
 const endN=()=>{const n=store.get('endless',1);return Number.isInteger(n)&&n>0?n:1};
 function playE(n){store.set('endless',n);play(endless(n),'e'+n,'home')}
 // ゴールの あとに つづく ステージ
-function nextStage(){if(S.from=='edit')return null;const k=curId[0];
+function nextStage(){if(S.from=='edit'||S.vs||curId[0]=='c')return null;const k=curId[0];
   if(k=='e'){const n=+curId.slice(1)+1;return()=>playE(n)}
   if(k=='b'){const i=ORD[ORD.indexOf(+curId.slice(1))+1];return i==null?null:()=>play(LV[i],'b'+i,'home')}
   const L=k=='f'?friends:mine,l=L[L.findIndex(q=>q.id==curId)+1];return l?()=>play(l,l.id,'home'):null}
-const again=()=>play(cur,curId,S.from);
+const again=()=>play(cur,curId,S.from,S.vs);
 $('retry').onclick=again;$('back').onclick=leave;
-function goal(){const t=S.t,e=curId[0]=='e',old=e?0:best[rk(curId)],nb=!old||t<old;if(nb&&!e){best[rk(curId)]=t;store.set('best',best)}
+function goal(){const t=S.t,e='ec'.includes(curId[0]),old=e?0:best[rk(curId)],nb=!old||t<old;if(nb&&!e){best[rk(curId)]=t;store.set('best',best)}
   if(curId[0]=='m'){cur.ok=true;save()}
-  const got=S.from=='edit'?0:'mf'.includes(curId[0])?Math.min(20,S.stars):S.stars;wallet+=got;saveShop();
-  const next=nextStage();if(e)store.set('endless',+curId.slice(1)+1);
-  const s0=S;setTimeout(()=>{if(S!==s0||mode!='play')return;
+  const got=S.from=='edit'?0:'mfc'.includes(curId[0])?Math.min(20,S.stars):S.stars;wallet+=got;saveShop();
+  const next=nextStage();if(curId[0]=='e'&&!S.vs)store.set('endless',+curId.slice(1)+1);
+  const s0=S;setTimeout(()=>{if(S!==s0||mode!='play')return;if(S.vs)return vsGoal();
   const all=curId[0]=='b'&&!next;
-  ask(all?'ぜんぶ クリア！':'ゴール！',`${all?'さいごの コースまで きたよ。おめでとう！\n':''}じかん ${fmt(t)}${nb&&old?'（しんきろく！）':''}\nほし ${s0.stars} / ${s0.total}　ミス ${s0.deaths}かい${s0.from=='edit'?'':`\nほしを ${got}こ もらった！（ぜんぶで ${wallet}こ）`}`,[[s0.from=='edit'?'つくるにもどる':'おわる',()=>{leave()}],['もういちど',()=>{again()},'te'],...(next?[['つぎへ',()=>{next()},'go']]:all?[['エンドレスで あそぶ',()=>{playE(endN())},'go']]:[])]);
+  ask(all?'ぜんぶ クリア！':'ゴール！',`${all?'さいごの コースまで きたよ。おめでとう！\n':''}じかん ${fmt(t)}${nb&&old?'（しんきろく！）':''}\nほし ${s0.stars} / ${s0.total}　ミス ${s0.deaths}かい${s0.from=='edit'?'':`\nほしを ${got}こ もらった！（ぜんぶで ${wallet}こ）`}`,[[s0.from=='edit'?'つくるにもどる':'おわる',()=>{leave()}],['もういちど',()=>{again()},'te'],...(s0.from=='edit'?[]:[['ともだちと しょうぶ',()=>{shoubu();return true},'te']]),...(next?[['つぎへ',()=>{next()},'go']]:all?[['エンドレスで あそぶ',()=>{playE(endN())},'go']]:[])]);
   if(!next)return;const btn=$('db').lastChild;let n=5;btn.focus();btn.textContent=`つぎへ（${n}）`;
   const tm=setInterval(()=>{if(S!==s0||!btn.isConnected||!$('dlg').open)return clearInterval(tm);if(document.hidden)return;if(--n>0)btn.textContent=`つぎへ（${n}）`;else{clearInterval(tm);btn.click()}},1000)},900)}
 $('dlg').oncancel=e=>{if(mode=='play')e.preventDefault()};
@@ -592,12 +629,17 @@ function world(l,s,t){ // l=つくるとき
   if(s){for(const m of s.mv)tile(m.k,m.x,m.y);
     for(const e of s.en)foe(e.k,e.x,e.y,e.d,t,e);
     for(const b of s.sh){if(b.w){const d=Math.sign(b.v),y=b.y+.3;P('#fff',`M${b.x-d*.5} ${y}Q${b.x-d*.1} ${y-.15} ${b.x-d*.1} ${y-.75}Q${b.x+d*.45} ${y-.5} ${b.x+d*.3} ${y}Z`);P('#a98be0',`M${b.x-d*.3} ${y}Q${b.x} ${y-.1} ${b.x+d*.02} ${y-.5}Q${b.x+d*.3} ${y-.3} ${b.x+d*.18} ${y}Z`);continue}E(b.x-Math.sign(b.v)*.16,b.y,.24,.13,'#ff5a1f');E(b.x,b.y,.19,undefined,'#ffb01f');E(b.x+Math.sign(b.v)*.04,b.y,.1,undefined,'#fff3a0')}
+    if(s.vs)ghost(s);
     const p=s.p;for(const b of s.eg)egg(b.x,b.y,.22);
     if(s.it.Y>0&&(s.it.Y>1.5||Math.floor(t*10)%2)){const a=p.x+PW/2,q=p.y+.42;['#e23350','#ffb52e','#5cc24a','#2fb0e4'].forEach((col,i)=>{c.strokeStyle=col;c.lineWidth=.07;c.beginPath();c.arc(a,q,.82-i*.07+(calm?0:Math.sin(t*9+i)*.03),0,7);c.stroke()})}
     if(s.it.f>0&&!p.dead){const a=p.x+PW/2-p.d*.15,q=p.y+.45,z=p.on||calm?0:Math.sin(t*22)*.25;for(const v of [-1,1]){c.save();c.translate(a,q);c.scale(v,1);c.rotate(-.3-z);P('#fff','M.05 0Q.3-.55.85-.5Q.8-.1.4.08Z');P('#cbb8f5','M.2 .02Q.4-.3.78-.4Q.7-.08.4.06Z');c.restore()}}
     if(p.sf>0&&Math.floor(t*14)%2)c.globalAlpha=.35;hero(ch,p.x+PW/2,p.y+PH+(s.done&&!calm?-Math.abs(Math.sin(t*8))*.5:0),1,p.d,ph,!p.on&&!s.done,p.dead?.7-p.dead+.01:0);
     c.globalAlpha=1;for(const q of parts){c.globalAlpha=q.l/.6;E(q.x,q.y,.12,undefined,q.col)}c.globalAlpha=1}
   c.restore()}
+function ghost(s){const g=s.vs.g,q=s.t/GT,i=Math.min(g.length-1,Math.floor(q)),a=g[i],b=g[Math.min(g.length-1,i+1)],near=Math.hypot(b[0]-a[0],b[1]-a[1])<6,f=near?Math.min(1,q-i):0;
+  const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,dx=b[0]-a[0];if(Math.abs(dx)>.1)s.vs.dir=dx<0?-1:1;
+  c.save();c.globalAlpha=.5;hero(s.vs.ch,x+PW/2,y+PH,1,s.vs.dir||1,Math.abs(dx)>.1?x*2.6:0,Math.abs(b[1]-a[1])>.2,0);c.globalAlpha=.9;
+  const w=s.vs.local?'1ばんめ':'ともだち';c.translate(x+PW/2,y-.55);c.scale(1/Tz,1/Tz);c.font='700 13px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.textBaseline='middle';const z=c.measureText(w).width+14;R(-z/2,-11,z,22,11,'#0b6f6b');c.fillStyle='#fff';c.fillText(w,0,1);c.restore()}
 function itemHud(){let x=10;const y=48,z=34;const put=(k,f,n)=>{R(x,y,z+(n?22:0)+8,z+(f==null?6:12),12,'#2b1737b0');c.save();c.translate(x+4,y+3);c.scale(z,z);item(k,0,0,0);c.restore();if(n){c.font='700 15px "M PLUS Rounded 1c",sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('×'+n,x+z+5,y+z/2+4)}if(f!=null){R(x+5,y+z+4,z-2,4,2,'#ffffff40');R(x+5,y+z+4,(z-2)*f,4,2,'#ffe14d')}x+=z+(n?22:0)+14};
   if(S.hearts)put('L',null,S.hearts);for(const k in S.it)if(S.it[k]>0)put(k,S.it[k]/ITEM[k])}
 function pill(h,col){c.font='700 14px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(h).width+28;R(vw/2-w/2,8,w,34,17,col);c.fillStyle='#fff';c.fillText(h,vw/2,26)}
@@ -607,10 +649,11 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
     const all=Object.keys(CH),n=w<620?5:all.length,z=all.indexOf(ch),ks=n<all.length?[-2,-1,0,1,2].map(i=>all[(z+i+all.length)%all.length]):all,s=Math.min(h*.33,w/(n+.5));ks.forEach((k,i)=>{const on=k==ch,x=w/2+(i-(n-1)/2)*Math.min(w/(n+.2),s*1.35);hero(k,x,gy+3-(on&&!calm?Math.abs(Math.sin(now*4.5))*s*.22:0),on?s*1.12:s*.92,1,0,false)});return}
   if(mode=='edit'){if(pan){cam+=pan*dt*12;sync()}world(ed,null,now);const h=HINT[tool];if(h)pill(h,'#2b1737');return}
   acc+=dt;while(acc>=DT){acc-=DT;step(S,inp);for(const v of S.ev){SE[v]?.();const x=S.p.x+.33,y=S.p.y+.5;if(v=='star')puff(x,y,6,'#ffe14d');if(v=='item')puff(x,y,14,'#ffb52e',6);if(v=='found')puff(x,y-.5,10,'#7fd6e8');if(v=='quake')S.qk=S.t+.3;if(v=='boss')puff(x,y+.4,14,'#a98be0',7);if(v=='key')puff(x,y,12,'#ffe14d');if(v=='warp')puff(x,y,10,'#fff');if(v=='die')puff(x,Math.min(y,H-.5),12,'#fff');if(v=='hit')puff(x,y+.4,8,'#a53cc9');if(v=='flag')puff(x,y,8,'#e23350');if(v=='goal'){for(const q of ['#e23350','#ffe14d','#4fb447','#fff'])puff(x,y,10,q,9);goal()}}S.ev.length=0}
+  while(!S.done&&S.rec.length<=GMAX&&S.t>=S.rec.length*GT)S.rec.push([S.p.x,S.p.y]);
   ph+=Math.abs(S.p.vx)*dt*2.6;if(Math.abs(S.p.vx)<.3)ph=0;
   parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=14*dt;return(q.l-=dt)>0});
   if(!S.done)$('hud').textContent=`ほし ${S.stars}/${S.total}　${S.t.toFixed(1)}`;
-  world(null,S,now);itemHud();const B=boss(S);if(B&&(S.lock>S.t-1.5||Math.abs(B.x-S.p.x)<11))pill(S.lock>S.t-1.5?'さきに ボスを たおしてね！':B.inv?'バリアが きえるまで にげろ！':angry(B)?`ボスが おこった！ あと ${B.hp}かい`:`ボスを ふんで たおそう！ あと ${B.hp}かい`,'#e23350');else if(S.t<2.2&&S.from=='home')pill(curId[0]=='b'?`${ORD.indexOf(+curId.slice(1))+1}ばんめ：${cur.n}`:cur.n,'#2b1737')}
+  world(null,S,now);itemHud();const B=boss(S);if(B&&(S.lock>S.t-1.5||Math.abs(B.x-S.p.x)<11))pill(S.lock>S.t-1.5?'さきに ボスを たおしてね！':B.inv?'バリアが きえるまで にげろ！':angry(B)?`ボスが おこった！ あと ${B.hp}かい`:`ボスを ふんで たおそう！ あと ${B.hp}かい`,'#e23350');else if(S.t<2.5&&S.vs)pill(`${S.vs.t.toFixed(2)}びょうより はやく ゴールしよう！`,'#0b6f6b');else if(S.t<2.2&&S.from=='home')pill(curId[0]=='b'?`${ORD.indexOf(+curId.slice(1))+1}ばんめ：${cur.n}`:cur.n,'#2b1737')}
 addEventListener('resize',()=>{if(mode=='edit')requestAnimationFrame(sync)});
 function boot(d){show('home');if(d&&d.m){const l=d.i[0]=='b'?LV[+d.i.slice(1)]:[...mine,...friends].find(q=>q.id==d.i);if(l)d.m=='edit'?edit(l):play(l,d.i,d.f)}requestAnimationFrame(frame);fromLink()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>mode=='home'?{}:{m:mode,i:mode=='edit'?ed.id:curId,f:S?.from||'home'});
